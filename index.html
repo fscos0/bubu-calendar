@@ -279,6 +279,14 @@
   .seg button.on[data-v="bday"]{color:#d6336c} .seg button.on[data-v="wed"]{color:#1c7ed6} .seg button.on[data-v="etc"]{color:#e8590c}
   /* 주사 · 몸무게 */
   .med-ic{display:inline-block;flex:none;vertical-align:-3px}
+  .ex-ic{display:inline-block;flex:none;vertical-align:-3px}
+  .cell .dots{align-items:center}
+  .cell .dots .ex-ic{margin:-3px 0 -3px 1px}
+  .tev.ex .tt{font-weight:700;color:#1864ab}
+  .ex-sum{font-size:12.5px;color:var(--sub);font-weight:600;margin:-2px 4px 8px}
+  .ex-sum b{color:#1864ab;font-weight:800}
+  #exCard .add-ev{margin:2px 0 8px}
+  #exCard .mrow .md{width:76px}
   .cell .med-ic{position:absolute;top:2px;left:1px}
   .tev.med .tt{font-weight:700}
   .tev.med.late .tt{color:var(--red)}
@@ -318,6 +326,12 @@
   .wt-diff .goal.add{background:transparent;border:1.5px dashed #b9d8c3;padding:3px 9px}
   .wt-diff .goal:active{opacity:.7}
   .wt-range{margin:8px 0 2px}
+  .wt-pill{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px;gap:2px;margin:0 auto 0 10px}
+  .wt-pill button{font-size:12.5px;font-weight:700;padding:4px 13px;border-radius:999px;color:var(--sub);line-height:1.4}
+  .wt-pill button.on{background:var(--card);color:var(--wc);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .wt-pill button{outline:none}
+  .wt-pill.big{margin:0 auto 0 0}
+  .wt-pill.big button{font-size:13.5px;padding:6px 15px}
   .wt-range button{padding:7px 0;font-size:13px}
   .wt-chart{position:relative;margin:4px 0 6px}
   .wt-chart svg{display:block;width:100%;height:auto;overflow:visible}
@@ -479,6 +493,7 @@
 
 <div class="pane" id="paneEv">
 <div class="month-ev" id="monthEv"></div>
+<div class="month-ev" id="exCard"></div>
 <div class="month-ev" id="annCard"></div>
 </div>
 
@@ -541,6 +556,29 @@
       <span class="k" id="sCondL">컨디션</span>
       <div class="cond-tags sm" id="sCond"></div>
     </div>
+    <div class="row col">
+      <span class="k" id="sExL">운동</span>
+      <div id="sEx"></div>
+      <button class="add-ev" id="sAddEx">+ 운동 추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 운동 편집 시트 -->
+<div class="wrap" id="exWrap">
+  <div class="sheet hs">
+    <div class="sh-head"><div class="sh-grab"><div class="grab"></div></div><h2 id="exHead">운동 추가</h2><button class="top-btn" id="exSave">저장</button></div>
+    <div class="row col" style="border-top:0;padding-top:8px">
+      <div class="cond-tags" id="exKind"></div>
+      <input type="text" class="text-in" id="exTitle" maxlength="30" placeholder="운동 이름  예) 수영, 등산">
+      <div class="two-col">
+        <div class="field"><label>날짜</label><input type="date" id="exDate"></div>
+        <div class="field"><label>시간</label><input type="hidden" id="exTime"><button type="button" class="time-btn" id="exTimeBtn"></button></div>
+      </div>
+      <textarea id="exMemo" placeholder="메모 (선택)"></textarea>
+      <p class="loc-hint" id="exHint"></p>
+    </div>
+    <button class="btn danger" id="exDel">삭제</button>
   </div>
 </div>
 
@@ -666,6 +704,11 @@
           <span class="k">안 맞았으면 밤 10시<span class="hint">'맞았어요'를 안 누른 날</span></span>
           <label class="switch"><input type="checkbox" id="nMedLate"><i></i></label>
         </div>
+        <div class="row" style="border-top:0;padding:4px 0">
+          <span class="k">운동 시작 전<span class="hint">시간을 넣은 운동만</span></span>
+          <label class="switch"><input type="checkbox" id="nEx"><i></i></label>
+        </div>
+        <div class="seg" id="nExLead" style="margin:2px 0 8px"><button data-v="30">30분 전</button><button data-v="60">1시간 전</button><button data-v="120">2시간 전</button></div>
         <button class="btn small" id="nAllow" style="display:none">알림 허용하기</button>
         <button class="btn small" id="nTest">알림 미리보기</button>
       </div>
@@ -779,7 +822,7 @@
 <!-- 몸무게 -->
 <div class="wrap" id="wtWrap">
   <div class="sheet hs">
-    <div class="sh-head"><div class="sh-grab"><div class="grab"></div></div><h2>몸무게</h2><button class="top-btn" id="wtSave">저장</button></div>
+    <div class="sh-head"><div class="sh-grab"><div class="grab"></div></div><h2 id="wtHead" style="flex:none">몸무게</h2><span class="wt-pill big" id="wtSheetWho"><button data-v="h" class="who-h"></button><button data-v="w" class="who-w"></button></span><button class="top-btn" id="wtSave">저장</button></div>
     <div class="row col" style="border-top:0;padding-top:4px">
       <div class="two-col">
         <div class="field" style="margin:0"><label>날짜</label><input type="date" id="wtDate"></div>
@@ -794,7 +837,7 @@
 <!-- 목표 몸무게 -->
 <div class="wrap" id="goalWrap">
   <div class="sheet hs">
-    <div class="sh-head"><div class="sh-grab"><div class="grab"></div></div><h2>목표 몸무게</h2><button class="top-btn" id="goalSave">저장</button></div>
+    <div class="sh-head"><div class="sh-grab"><div class="grab"></div></div><h2 id="goalHead">목표 몸무게</h2><button class="top-btn" id="goalSave">저장</button></div>
     <p class="sec-d" style="margin:2px 2px 10px">그래프에 목표선이 그어지고, 목표까지 얼마 남았는지 보여드려요.</p>
     <div class="field" style="margin:0"><label>목표 (kg)</label><input type="text" inputmode="decimal" class="text-in" id="goalKg" maxlength="5" placeholder="예) 70" style="height:46px"></div>
     <button class="btn small" id="goalDel" style="margin-top:12px">목표 지우기</button>
@@ -1136,12 +1179,16 @@
   }
   function newId(){ return now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function byTime(a, b){ return (a.time || '').localeCompare(b.time || '') || ((a.t || 0) - (b.t || 0)); }
-  var evIndex = {};
+  var evIndex = {}, exIndex = {};
   function buildEvIndex(){
-    evIndex = {};
+    evIndex = {}; exIndex = {};
     for (var id in data.events){
       var e = data.events[id];
       if (e.del || !e.date) continue;
+      if (e.ex){                                   // 운동 (예전 버전 앱에는 아내 일정으로 보임)
+        (exIndex[e.date] = exIndex[e.date] || []).push({id:id, date:e.date, title:e.title, time:e.time || '', place:e.place, memo:e.memo, t:e.t});
+        continue;
+      }
       var n0 = parseKey(e.date), n1 = n0;
       if (e.end && e.end > e.date) n1 = Math.min(parseKey(e.end), n0 + 62);
       for (var n = n0; n <= n1; n++){
@@ -1151,8 +1198,10 @@
       }
     }
     for (var k in evIndex) evIndex[k].sort(function(a, b){ return (b.days > 1) - (a.days > 1) || byTime(a, b); });
+    for (var x in exIndex) exIndex[x].sort(byTime);
   }
   function eventsOn(n){ return evIndex[keyDn(n)] || []; }
+  function exOn(n){ return exIndex[keyDn(n)] || []; }
   function md(n){ var o = fromDn(n); return (o.m+1)+'/'+o.d; }
   function spanText(e){ return e.days > 1 ? md(e.n0)+' ~ '+md(e.n1)+' · '+e.days+'일' : ''; }
   var URL_RE = /https?:\/\/\S+/;
@@ -1305,11 +1354,14 @@
             (e.days > 1 ? '<span class="pl">· '+e.day+'/'+e.days+'일째</span>' : e.place ? '<span class="pl">· '+esc(placeLabel(e.place))+'</span>' : '')+'</div>';
         });
         if (evs.length > 2) body += '<div class="tev more">외 '+(evs.length-2)+'개 일정</div>';
+        exOn(n).forEach(function(x){
+          body += '<div class="tev ex">'+exIcon(16)+(x.time ? '<span class="tm">'+x.time+'</span>' : '')+'<span class="tt">'+esc(x.title)+'</span></div>';
+        });
         h += '<div class="g today"><div class="info">'+body+'</div>'+
              '<img class="dog" alt="" src="img/'+(f.k==='휴'||f.k==='연' ? 'dog_brown' : 'dog_white')+'.png"></div>';
       } else {
         var msx = medState(n);
-        body += '<div class="tags">'+anns.map(function(a){ return annIcon(a.kind, 16); }).join('')+(msx ? medIcon(msx.st, 16) : '')+tagsHtml(f, true)+dotsHtml(evs)+'</div>';
+        body += '<div class="tags">'+anns.map(function(a){ return annIcon(a.kind, 16); }).join('')+(msx ? medIcon(msx.st, 16) : '')+tagsHtml(f, true)+dotsHtml(evs)+(exOn(n).length ? exIcon(16) : '')+'</div>';
         h += '<div class="g">'+body+'</div>';
       }
     }
@@ -1351,7 +1403,8 @@
         if (hol) inner += '<span class="hol">'+hol.short+'</span>';
         else if (anns.length) inner += '<span class="an k-'+anns[0].kind+'">'+esc(anns[0].title)+'</span>';
         var rest = evs.filter(function(x){ return x !== band; });
-        if (rest.length) inner += '<span class="dots">'+dotsHtml(rest)+'</span>';
+        var exs = exOn(n);
+        if (rest.length || exs.length) inner += '<span class="dots">'+dotsHtml(rest)+(exs.length ? exIcon(12) : '')+'</span>';
         if (e.memo) inner += '<span class="memo-dot"></span>';
       }
       h += '<div class="'+cls+'" data-n="'+n+'">'+inner+'</div>';
@@ -1417,10 +1470,10 @@
     document.title = w+'❤'+h+' 부부달력';
   }
   function render(){
-    buildEvIndex(); annCache = {}; medMemo = null; renderTitle(); renderGlance(); renderTogether(); renderCal(); renderAnnCard();
+    buildEvIndex(); annCache = {}; medMemo = null; renderTitle(); renderGlance(); renderTogether(); renderCal(); renderAnnCard(); renderExCard();
     renderMedCard(); renderCondCard(); renderPkCard(); renderWtCard();
     if ($('sumWrap').classList.contains('open')) renderSum();
-    if (editing != null) { renderBase(); renderDayEvents(); renderDayMed(); }
+    if (editing != null) { renderBase(); renderDayEvents(); renderDayMed(); renderDayEx(); }
     if ($('annWrap').classList.contains('open')) renderAnnList();
     if ($('shotWrap').classList.contains('open')) renderShotList();
     if ($('wtWrap').classList.contains('open')) renderWtList();
@@ -1439,7 +1492,7 @@
     editing = n;
     var o = fromDn(n), e = info(n);
     $('sDate').textContent = o.y+'년 '+(o.m+1)+'월 '+o.d+'일 ('+WD[o.w]+')';
-    renderBase(); renderDayEvents(); renderDayMed();
+    renderBase(); renderDayEvents(); renderDayMed(); renderDayEx();
     $('sLeave').checked = !!e.leave;
     setSeg($('sSw'), e.sw || shiftOf(n));
     renderSwHint();
@@ -1561,6 +1614,147 @@
     closeEvent(); save(); render();
     toast('일정을 삭제했어요');
   }
+
+  // ---------- 운동 (아내 운동 예약) ----------
+  // data.events 안의 날짜 있는 항목 + ex:1  {ex:1, date, time, title, who:'w', place, memo, t}
+  //  → 동기화·위젯·전날/당일 알림은 일정 길을 그대로 타고, 앱 화면에서는 일정 목록과 따로 보여줌
+  function exIcon(sz){
+    sz = sz || 16;
+    return '<svg class="ex-ic" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true">'+
+      '<rect x="7" y="10.6" width="10" height="2.8" rx="1" fill="#74c0fc"/>'+
+      '<rect x="1.6" y="8.6" width="3.2" height="6.8" rx="1.2" fill="#1c7ed6"/>'+
+      '<rect x="4.2" y="5.6" width="3.8" height="12.8" rx="1.5" fill="#1c7ed6"/>'+
+      '<rect x="16" y="5.6" width="3.8" height="12.8" rx="1.5" fill="#1c7ed6"/>'+
+      '<rect x="19.2" y="8.6" width="3.2" height="6.8" rx="1.2" fill="#1c7ed6"/></svg>';
+  }
+  function exLeadMin(){ var v = +getLocal('exLead'); return v > 0 ? v : 60; }
+  function exLeadText(){ var v = exLeadMin(); return v % 60 ? v+'분' : (v / 60)+'시간'; }
+  function exDayLabel(n, td){ var o = fromDn(n); return (n === td ? '오늘' : n === td + 1 ? '내일' : (o.m+1)+'/'+o.d)+' ('+WD[o.w]+')'; }
+  function renderExCard(){
+    var td = todayDn(), o0 = fromDn(td), up = [], done = 0, left = 0, prev = 0;
+    var mp = keyDn(dn(o0.y, o0.m, 1)).slice(0, 8), pp = keyDn(dn(o0.y, o0.m - 1, 1)).slice(0, 8);
+    var d = new Date(), hm = pad(d.getHours())+':'+pad(d.getMinutes()), tk = keyDn(td);
+    Object.keys(exIndex).sort().forEach(function(k){
+      exIndex[k].forEach(function(e){
+        var past = k < tk || (k === tk && e.time && e.time <= hm);
+        if (k.indexOf(mp) === 0) { if (past) done++; else left++; }
+        else if (k.indexOf(pp) === 0) prev++;
+        if (k >= tk) up.push(e);
+      });
+    });
+    var h = '<div class="h3row"><h3>'+esc(whoName('w'))+' 운동</h3>'+(up.length ? '<button data-act="exadd">추가</button>' : '')+'</div>';
+    if (done || left || prev){
+      var parts = [];
+      if (done || left) parts.push('이번 달 <b>'+done+'</b>번 했어요'+(left ? ' · '+left+'번 남음' : ''));
+      if (prev) parts.push('지난달 '+prev+'번');
+      h += '<div class="ex-sum">'+parts.join(' · ')+'</div>';
+    }
+    if (!up.length) h += '<div class="empty">'+(done || prev ? '앞으로 잡힌 운동이 없어요.' : '운동 예약을 넣으면 달력·홈에 보이고, 시작 전에 알려드려요.')+'</div>';
+    up.slice(0, 5).forEach(function(e){
+      var n = parseKey(e.date), o = fromDn(n), red = o.w === 0 || holidayOf(n);
+      h += '<div class="mrow" data-ex="'+e.id+'">'+
+             '<span class="md'+(red ? ' red' : o.w === 6 ? ' sat' : '')+'">'+exDayLabel(n, td)+'</span>'+exIcon(18)+
+             '<span class="tx"><div class="tt">'+esc(e.title)+'</div>'+(e.memo ? '<div class="pl">'+esc(e.memo)+'</div>' : '')+'</span>'+
+             (e.time ? '<span class="tm">'+e.time+'</span>' : '')+
+           '</div>';
+    });
+    if (up.length > 5) h += '<div class="tev more" style="margin:2px 4px 8px">외 '+(up.length - 5)+'개 더 잡혀 있어요</div>';
+    h += '<button class="add-ev" data-act="exadd">+ 운동 추가</button>';
+    $('exCard').innerHTML = h;
+  }
+  function renderDayEx(){
+    $('sExL').textContent = whoName('w')+' 운동';
+    var h = '';
+    exOn(editing).forEach(function(x){
+      var sub = x.memo || '';
+      h += '<div class="ev" data-ex="'+x.id+'">'+exIcon(20)+(x.time ? '<span class="tm">'+x.time+'</span>' : '')+
+             '<span class="tx"><div class="tt">'+esc(x.title)+'</div>'+(sub ? '<div class="pl">'+esc(sub)+'</div>' : '')+'</span></div>';
+    });
+    $('sEx').innerHTML = h;
+  }
+  var exEditing = null, exDelArmed = false, exKind = '';
+  var EX_KINDS = ['필라테스', '헬스', '홈트레이닝'];          // + 기타(직접 입력)
+  function exLastTime(title){               // 그 운동을 지난번에 몇 시에 했는지
+    var best = null;
+    for (var id in data.events){
+      var e = data.events[id];
+      if (!e.del && e.ex && e.title === title && e.time && (!best || (e.t || 0) > (best.t || 0))) best = e;
+    }
+    return best ? best.time : '';
+  }
+  function renderExKind(){
+    $('exKind').innerHTML = EX_KINDS.concat(['기타']).map(function(k){
+      return '<button data-k="'+k+'"'+(k === exKind ? ' class="on"' : '')+'>'+k+'</button>';
+    }).join('');
+    $('exTitle').style.display = exKind === '기타' ? '' : 'none';
+  }
+  function renderExTime(){
+    var v = $('exTime').value;
+    $('exTimeBtn').textContent = v ? timeLabel(v) : '시간 없음';
+    $('exTimeBtn').classList.toggle('empty', !v);
+    var on = getLocal('notifyEx') !== '0';
+    $('exHint').textContent = !hasAndroid() ? '' : v ? (on ? '시작 '+exLeadText()+' 전에 알려드려요 · 알림은 설정에서 바꿀 수 있어요' : '운동 알림이 꺼져 있어요 (설정 → 일정 알림)')
+                                : '시간을 넣으면 시작 전에 알려드려요';
+  }
+  function openEx(id, dateKey){
+    exEditing = id || null;
+    var e = id ? data.events[id] : {date: dateKey, title: EX_KINDS[0], time: exLastTime(EX_KINDS[0]), memo:''};
+    exKind = EX_KINDS.indexOf(e.title) >= 0 ? e.title : '기타';
+    $('exHead').textContent = id ? '운동 수정' : '운동 추가';
+    $('exTitle').value = exKind === '기타' ? (e.title || '') : '';
+    $('exDate').value = e.date;
+    $('exTime').value = e.time || '';
+    $('exMemo').value = e.memo || '';
+    renderExKind(); renderExTime();
+    $('exDel').style.display = id ? '' : 'none';
+    exDisarm();
+    $('exWrap').classList.add('open');
+  }
+  function closeEx(){ $('exTitle').blur(); $('exMemo').blur(); $('exWrap').classList.remove('open'); exEditing = null; }
+  function exDisarm(){ exDelArmed = false; $('exDel').classList.remove('armed'); $('exDel').textContent = '삭제'; }
+  function saveEx(){
+    var title = exKind === '기타' ? $('exTitle').value.trim() : exKind, date = $('exDate').value;
+    if (!title) { toast('운동 이름을 입력하세요'); return; }
+    if (!date) { toast('날짜를 선택하세요'); return; }
+    var id = exEditing || newId();
+    var o = {ex:1, date:date, who:'w', title:title, time: $('exTime').value || '', t: now()};
+    var mm = $('exMemo').value.trim();
+    if (mm) o.memo = mm;
+    data.events[id] = o;
+    if (getLocal('notifyEx') == null) setLocal('notifyEx', '1');     // 운동을 넣은 휴대폰은 알림 자동으로 켜짐
+    closeEx(); save(); render();
+    toast(o.time && getLocal('notifyEx') === '1' && hasAndroid() ? '저장했어요 · 시작 '+exLeadText()+' 전에 알려드릴게요' : '운동을 저장했어요');
+  }
+  function deleteEx(){
+    if (!exEditing) return;
+    if (!exDelArmed) { exDelArmed = true; $('exDel').classList.add('armed'); $('exDel').textContent = '한 번 더 누르면 삭제'; return; }
+    data.events[exEditing] = { del:true, t: now() };
+    closeEx(); save(); render();
+    toast('운동을 삭제했어요');
+  }
+  $('exSave').onclick = saveEx;
+  $('exDel').onclick = deleteEx;
+  $('exWrap').addEventListener('click', function(ev){ if (ev.target === this) closeEx(); });
+  $('exKind').addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b) return;
+    exKind = b.getAttribute('data-k');
+    if (!exEditing && exKind !== '기타'){    // 새로 넣을 때는 지난번 그 운동 시간으로
+      var lt = exLastTime(exKind);
+      if (lt) $('exTime').value = lt;
+    }
+    renderExKind(); renderExTime();
+    if (exKind === '기타') setTimeout(function(){ $('exTitle').focus(); }, 50); else $('exTitle').blur();
+  });
+  $('exTimeBtn').onclick = function(){
+    $('exTitle').blur(); $('exMemo').blur();
+    openWheel($('exTime').value, '시간 없음', function(v){ $('exTime').value = v; renderExTime(); });
+  };
+  $('exCard').addEventListener('click', function(ev){
+    var r = ev.target.closest('[data-ex]'); if (r) { openEx(r.getAttribute('data-ex')); return; }
+    if (ev.target.closest('[data-act="exadd"]')) openEx(null, keyDn(todayDn()));
+  });
+  $('sAddEx').onclick = function(){ openEx(null, keyDn(editing)); };
+  $('sEx').addEventListener('click', function(ev){ var r = ev.target.closest('[data-ex]'); if (r) openEx(r.getAttribute('data-ex')); });
 
   // ---------- 기념일 편집 ----------
   var anEditing = null, anDelArmed = false;
@@ -2134,7 +2328,7 @@
     var shots = all.filter(function(e){ return e.day >= fk; });
     var mgOf = function(e){ return e.mg != null && e.mg !== '' ? +e.mg : doseOn(m, e.day); };
     var curMg = m ? doseOn(m, tk) : shots.length ? mgOf(shots[shots.length - 1]) : null;
-    var wl = wtItems().filter(function(e){ return e.day >= fk; });
+    var wl = wtItems(medWho()).filter(function(e){ return e.day >= fk; });
     S.wt = wl.length ? {first: wl[0], last: wl[wl.length - 1], pts: wl.map(function(e){ return +e.kg; })} : null;
     var wd = S.wt && wl.length > 1 ? Math.round((S.wt.last.kg - S.wt.first.kg) * 10) / 10 : null;
     S.kv = [['지금 용량', mgText(curMg) || '-'], ['맞은 횟수', shots.length+'회'], ['주기', m ? ev+'일마다' : '-'],
@@ -2394,9 +2588,15 @@
   });
 
   // ---------- 몸무게 ----------
-  function wtItems(){
-    var out = [];
-    for (var id in data.events){ var e = data.events[id]; if (!e.del && e.wt && e.day && +e.kg > 0) out.push(e); }
+  //  남편 'wt-YYYY-MM-DD' {wt:1, day, kg}   아내 'wtw-YYYY-MM-DD' {wtw:1, day, kg}
+  //  목표: 남편 'wtgoal', 아내 'wtgoalw'  — 보고 있는 사람(wtWho)은 휴대폰마다 기억
+  var wtWho = getLocal('wtWho') === 'w' ? 'w' : 'h';
+  function wtFlag(who){ return (who || wtWho) === 'w' ? 'wtw' : 'wt'; }
+  function wtKey(day, who){ return wtFlag(who) + '-' + day; }
+  function wtRec(day){ var e = data.events[wtKey(day)]; return e && !e.del && e[wtFlag()] ? e : null; }
+  function wtItems(who){
+    var out = [], f = wtFlag(who);
+    for (var id in data.events){ var e = data.events[id]; if (!e.del && e[f] && e.day && +e.kg > 0) out.push(e); }
     return out.sort(function(a, b){ return a.day < b.day ? -1 : a.day > b.day ? 1 : 0; });
   }
   function diffHtml(d, cls){
@@ -2404,14 +2604,15 @@
     return '<b class="'+(d < 0 ? 'dn' : d > 0 ? 'up' : '')+'">'+(d > 0 ? '+' : d < 0 ? '−' : '±')+Math.abs(d).toFixed(1)+'kg</b>';
   }
   var wtRange = getLocal('wtRange') || '90';
-  function wtGoal(){ var g = data.events.wtgoal; return g && !g.del && +g.kg > 0 ? +g.kg : null; }
+  function wtGoalKey(){ return wtWho === 'w' ? 'wtgoalw' : 'wtgoal'; }
+  function wtGoal(){ var g = data.events[wtGoalKey()]; return g && !g.del && +g.kg > 0 ? +g.kg : null; }
   // 그 날짜까지 가장 최근 몸무게 (기록 창 기본값)
   function wtBefore(day){ var l = wtItems().filter(function(e){ return e.day <= day; }); if (!l.length) l = wtItems(); return l.length ? l[l.length - 1] : null; }
   function wtChart(list){
     var td = todayDn(), from = wtRange === 'all' ? -1e9 : td - (+wtRange);
     var pts = list.filter(function(e){ return parseKey(e.day) >= from; }).map(function(e){ return {n: parseKey(e.day), kg: +e.kg, day: e.day}; });
     if (!pts.length) return '<div class="empty" style="padding:14px 4px">이 기간에는 기록이 없어요.</div>';
-    var W = 320, H = 150, L = 34, R = 12, T = 14, B = 24;
+    var W = 320, H = 150, L = 34, R = 12, T = 14, B = 24, C = wtWho === 'w' ? '#d6336c' : '#9c6b3f';
     var n0 = pts[0].n, n1 = pts[pts.length - 1].n;
     if (n1 === n0) { n0 -= 3; n1 += 3; }
     var goal = wtGoal(), kgs = pts.map(function(p){ return p.kg; });
@@ -2438,22 +2639,24 @@
     var area = line + 'L' + X(pts[pts.length - 1].n).toFixed(1) + ' ' + (H - B) + 'L' + X(pts[0].n).toFixed(1) + ' ' + (H - B) + 'Z';
     var dots = pts.map(function(p, i){
       var last = i === pts.length - 1;
-      return '<circle cx="'+X(p.n).toFixed(1)+'" cy="'+Y(p.kg).toFixed(1)+'" r="'+(last ? 5 : 4)+'" fill="'+(last ? '#9c6b3f' : '#fff')+'" stroke="#9c6b3f" stroke-width="2"/>';
+      return '<circle cx="'+X(p.n).toFixed(1)+'" cy="'+Y(p.kg).toFixed(1)+'" r="'+(last ? 5 : 4)+'" fill="'+(last ? C : '#fff')+'" stroke="'+C+'" stroke-width="2"/>';
     }).join('');
     var lp = pts[pts.length - 1];
     var lbl = '<text x="'+Math.min(X(lp.n), W - R).toFixed(1)+'" y="'+(Y(lp.kg) - 10).toFixed(1)+'" text-anchor="end" font-size="11" font-weight="800" fill="#232838">'+kgText(lp.kg)+'</text>';
     var hits = pts.map(function(p){ return '<circle class="hit" data-kg="'+kgText(p.kg)+'" data-d="'+p.day+'" cx="'+X(p.n).toFixed(1)+'" cy="'+Y(p.kg).toFixed(1)+'" r="14" fill="transparent"/>'; }).join('');
     return '<div class="wt-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="몸무게 변화 그래프">'+
-      '<defs><linearGradient id="wtg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c6b3f" stop-opacity=".16"/><stop offset="1" stop-color="#9c6b3f" stop-opacity="0"/></linearGradient></defs>'+
-      g + (pts.length > 1 ? '<path d="'+area+'" fill="url(#wtg)"/><path d="'+line+'" fill="none" stroke="#9c6b3f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' : '') +
+      '<defs><linearGradient id="wtg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+C+'" stop-opacity=".16"/><stop offset="1" stop-color="'+C+'" stop-opacity="0"/></linearGradient></defs>'+
+      g + (pts.length > 1 ? '<path d="'+area+'" fill="url(#wtg)"/><path d="'+line+'" fill="none" stroke="'+C+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' : '') +
       dots + lbl + hits + '</svg><div class="wt-tip" id="wtTip"></div></div>';
   }
   function renderWtCard(){
     var l = wtItems(), td = todayDn();
-    var h = '<div class="h3row"><h3>몸무게</h3>'+(l.length ? '<button data-act="wt">기록하기</button>' : '')+'</div>';
+    var h = '<div class="h3row"><h3>몸무게</h3>'+
+      '<span class="wt-pill" id="wtWhoSeg"><button data-v="h" class="who-h">'+esc(whoName('h'))+'</button><button data-v="w" class="who-w">'+esc(whoName('w'))+'</button></span>'+
+      (l.length ? '<button data-act="wt">기록하기</button>' : '')+'</div>';
     if (!l.length){
-      h += '<div class="empty">몸무게를 적어 두면 변화를 그래프로 보여드려요.</div><button class="add-ev" data-act="wt">+ 몸무게 기록</button>';
-      $('wtCard').innerHTML = h; return;
+      h += '<div class="empty">'+esc(whoName(wtWho))+' 몸무게를 적어 두면 변화를 그래프로 보여드려요.</div><button class="add-ev" data-act="wt">+ 몸무게 기록</button>';
+      $('wtCard').innerHTML = h; setSeg($('wtWhoSeg'), wtWho); return;
     }
     var last = l[l.length - 1], first = l[0], prev = l.length > 1 ? l[l.length - 2] : null;
     h += '<div class="wt-sum">'+scaleIcon(30)+'<div class="big">'+kgText(last.kg)+'<small>kg</small></div><div class="when">'+dateText(parseKey(last.day), td)+'</div></div>';
@@ -2470,10 +2673,13 @@
     h += wtChart(l);
     $('wtCard').innerHTML = h;
     setSeg($('wtRangeSeg'), wtRange);
+    setSeg($('wtWhoSeg'), wtWho);
   }
   $('wtCard').addEventListener('click', function(ev){
     var r = ev.target.closest('#wtRangeSeg button');
     if (r) { wtRange = r.getAttribute('data-v'); setLocal('wtRange', wtRange); renderWtCard(); return; }
+    var wb = ev.target.closest('#wtWhoSeg button');
+    if (wb) { wtWho = wb.getAttribute('data-v'); setLocal('wtWho', wtWho); renderWtCard(); return; }
     var hit = ev.target.closest('.hit'), tip = $('wtTip');
     if (hit && tip){
       var box = hit.closest('.wt-chart').getBoundingClientRect(), hb = hit.getBoundingClientRect();
@@ -2499,32 +2705,46 @@
     });
     $('wtList').innerHTML = h;
   }
-  function openWt(){
-    var td = todayDn(), cur = data.events['wt-' + keyDn(td)];
+  // 기록 창: 누구 몸무게인지 고름 (기본은 카드에서 보던 사람) — 바꾸면 카드도 그 사람으로
+  function fillWt(){
+    var day = $('wtDate').value, cur = wtRec(day), pv = wtBefore(day);
     wtDelArmed = null;
-    $('wtDate').value = keyDn(td);
-    var pv = wtBefore(keyDn(td));
-    $('wtKg').value = cur && !cur.del ? kgText(cur.kg) : pv ? kgText(pv.kg) : '';
+    var b = $('wtSheetWho').querySelectorAll('button');
+    b[0].textContent = whoName('h'); b[1].textContent = whoName('w');
+    setSeg($('wtSheetWho'), wtWho);
+    $('wtKg').value = cur ? kgText(cur.kg) : pv ? kgText(pv.kg) : '';
     renderWtList();
+  }
+  function openWt(){
+    $('wtDate').value = keyDn(todayDn());
+    fillWt();
     $('wtWrap').querySelector('.sheet').scrollTop = 0;
     $('wtWrap').classList.add('open');
   }
+  $('wtSheetWho').addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b || b.getAttribute('data-v') === wtWho) return;
+    wtWho = b.getAttribute('data-v'); setLocal('wtWho', wtWho);
+    fillWt(); renderWtCard();
+  });
   function closeWt(){ $('wtKg').blur(); $('wtWrap').classList.remove('open'); }
   function saveWt(){
     var day = $('wtDate').value, v = parseFloat(String($('wtKg').value).replace(',', '.'));
     if (!day) { toast('날짜를 골라 주세요'); return; }
     if (!(v >= 20 && v <= 300)) { toast('몸무게를 78.4처럼 숫자로 적어 주세요'); return; }
     if (parseKey(day) > todayDn()) { toast('오늘까지만 기록할 수 있어요'); return; }
-    data.events['wt-' + day] = {wt:1, day:day, kg: Math.round(v * 10) / 10, t: now()};
+    var rec = {day:day, kg: Math.round(v * 10) / 10, t: now()};
+    rec[wtFlag()] = 1;
+    data.events[wtKey(day)] = rec;
     closeWt(); save(); render();
-    toast(kgText(v)+'kg 기록했어요');
+    toast(whoName(wtWho)+' '+kgText(v)+'kg 기록했어요');
   }
   $('wtSave').onclick = saveWt;
-  $('wtDate').onchange = function(){ var e = data.events['wt-' + this.value], pv = wtBefore(this.value); $('wtKg').value = e && !e.del && e.wt ? kgText(e.kg) : pv ? kgText(pv.kg) : ''; };
+  $('wtDate').onchange = function(){ var e = wtRec(this.value), pv = wtBefore(this.value); $('wtKg').value = e ? kgText(e.kg) : pv ? kgText(pv.kg) : ''; };
   $('wtWrap').addEventListener('click', function(ev){ if (ev.target === this) closeWt(); });
   // 목표 몸무게 (두 폰이 같이 보도록 events에 날짜 없는 항목 wtgoal로)
   function openGoal(){
     var g = wtGoal();
+    $('goalHead').textContent = whoName(wtWho)+' 목표 몸무게';
     $('goalKg').value = g ? kgText(g) : '';
     $('goalDel').style.display = g ? '' : 'none';
     $('goalWrap').classList.add('open');
@@ -2535,11 +2755,11 @@
     if (!gs) { $('goalDel').onclick(); return; }
     if (!(gv >= 20 && gv <= 300)) { toast('목표 몸무게를 70처럼 숫자로 적어 주세요'); return; }
     gv = Math.round(gv * 10) / 10;
-    data.events.wtgoal = {wtgoal:1, kg: gv, t: now()};
+    data.events[wtGoalKey()] = {wtgoal:1, kg: gv, t: now()};
     closeGoal(); save(); render(); toast('목표를 '+kgText(gv)+'kg로 정했어요');
   };
   $('goalDel').onclick = function(){
-    if (wtGoal()) { data.events.wtgoal = {del:true, t: now()}; save(); render(); toast('목표를 지웠어요'); }
+    if (wtGoal()) { data.events[wtGoalKey()] = {del:true, t: now()}; save(); render(); toast('목표를 지웠어요'); }
     closeGoal();
   };
   $('goalWrap').addEventListener('click', function(ev){ if (ev.target === this) closeGoal(); });
@@ -2548,11 +2768,11 @@
     if (x){
       var d = x.getAttribute('data-del');
       if (wtDelArmed !== d) { wtDelArmed = d; renderWtList(); return; }
-      data.events['wt-' + d] = {del:true, t: now()}; wtDelArmed = null;
+      data.events[wtKey(d)] = {del:true, t: now()}; wtDelArmed = null;
       save(); render(); toast('지웠어요'); return;
     }
     var r = ev.target.closest('[data-day]'); if (!r) return;
-    var e = data.events['wt-' + r.getAttribute('data-day')];
+    var e = wtRec(r.getAttribute('data-day')); if (!e) return;
     $('wtDate').value = e.day; $('wtKg').value = kgText(e.kg);
     $('wtWrap').querySelector('.sheet').scrollTop = 0;
   });
@@ -2963,6 +3183,7 @@
     if ($('sumWrap').classList.contains('open')) { closeSum(); return true; }
     if ($('shotWrap').classList.contains('open')) { closeShotList(); return true; }
     if ($('annWrap').classList.contains('open')) { closeAnnList(); return true; }
+    if ($('exWrap').classList.contains('open')) { closeEx(); return true; }
     if ($('evWrap').classList.contains('open')) { closeEvent(); return true; }
     if ($('dayWrap').classList.contains('open')) { closeDay(); return true; }
     if ($('setWrap').classList.contains('open')) { closeSettings(); return true; }
@@ -2977,9 +3198,12 @@
     $('nWeek').checked = getLocal('notifyWeek') !== '0';
     $('nMed').checked = getLocal('notifyMed') !== '0';
     $('nMedLate').checked = getLocal('notifyMedLate') !== '0';
+    $('nEx').checked = getLocal('notifyEx') === '1';
+    $('nExLead').style.display = $('nEx').checked ? '' : 'none';
+    setSeg($('nExLead'), String(exLeadMin()));
     var ok = true;
     try { if (hasAndroid()) ok = AndroidStore.notifyAllowed(); } catch(e){}
-    var on = $('nEve').checked || $('nMorn').checked || $('nWeek').checked || $('nMed').checked || $('nMedLate').checked;
+    var on = $('nEve').checked || $('nMorn').checked || $('nWeek').checked || $('nMed').checked || $('nMedLate').checked || $('nEx').checked;
     $('nState').style.display = ok || !on ? 'none' : '';
     $('nState').className = 'sync-state err';
     $('nState').textContent = '⚠ 휴대폰에서 이 앱의 알림이 꺼져 있어요';
@@ -2996,6 +3220,13 @@
   $('nWeek').onchange = function(){ setNotify('notifyWeek', this.checked); };
   $('nMed').onchange = function(){ setNotify('notifyMed', this.checked); };
   $('nMedLate').onchange = function(){ setNotify('notifyMedLate', this.checked); };
+  $('nEx').onchange = function(){ setNotify('notifyEx', this.checked); };
+  $('nExLead').addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b) return;
+    setLocal('exLead', b.getAttribute('data-v'));
+    try { if (hasAndroid()) AndroidStore.scheduleReminders(); } catch(e){}
+    renderNotify();
+  });
   $('nAllow').onclick = function(){ try { AndroidStore.askNotify(); } catch(e){} };
   $('nTest').onclick = function(){
     var td = todayDn(), m0 = medState(td), m1 = medState(td + 1);
